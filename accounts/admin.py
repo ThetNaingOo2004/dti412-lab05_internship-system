@@ -8,8 +8,8 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ('Academic Info', {'fields': ('student_id', 'faculty')}),
     )
-admin.site.register(CustomUser, CustomUserAdmin)
 
+admin.site.register(CustomUser, CustomUserAdmin)
 
 @admin.register(InternshipRequest)
 class InternshipRequestAdmin(admin.ModelAdmin):
