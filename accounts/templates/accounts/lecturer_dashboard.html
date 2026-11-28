@@ -1,3 +1,11 @@
-<h2>Lecturer Dashboard</h2>
-<p>Authorized Lecturer/Admin Area.</p>
-<a href="{% url 'dashboard' %}">Back to Dashboard</a>
+{% extends 'accounts/base.html' %}
+{% block title %}Lecturer Area | Smart Internship System{% endblock %}
+
+{% block content %}
+<div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">RBAC Verified</span>
+  <h2 class="text-2xl font-bold text-slate-900 mt-3">Lecturer Dashboard</h2>
+  <p class="text-slate-600 mt-1">You have authorized Lecturer or Admin access to this protected area.</p>
+  <a href="{% url 'dashboard' %}" class="inline-block mt-6 text-sm text-indigo-600 font-medium hover:underline">← Back to Main Dashboard</a>
+</div>
+{% endblock %}

@@ -1,7 +1,20 @@
-<h2>Submit Internship Request</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Submit Request</button>
-</form>
-<a href="{% url 'dashboard' %}">Cancel</a>
+{% extends 'accounts/base.html' %}
+{% block title %}New Request | Smart Internship System{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-sm border border-slate-200 mt-6">
+  <h2 class="text-xl font-bold text-slate-900 mb-6">Submit Internship Request</h2>
+  <form method="post" class="space-y-4 [&_p]:flex [&_p]:flex-col [&_p]:gap-1 [&_label]:text-sm [&_label]:font-medium [&_label]:text-slate-700 [&_input]:border [&_input]:border-slate-300 [&_input]:rounded-lg [&_input]:px-3 [&_input]:py-2 [&_input]:focus:outline-none [&_input]:focus:ring-2 [&_input]:focus:ring-indigo-500">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition">
+        Submit Request
+      </button>
+      <a href="{% url 'dashboard' %}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

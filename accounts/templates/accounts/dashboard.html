@@ -1,49 +1,115 @@
-<h2>Dashboard</h2>
-<p>Welcome, {{ user.username }}! |
-  <a href="{% url 'profile' %}">Profile</a> |
-  <a href="{% url 'logout' %}">Logout</a>
-</p>
+{% extends 'accounts/base.html' %}
+{% block title %}Dashboard | Smart Internship System{% endblock %}
 
-{% if messages %}
-  {% for message in messages %}<p><strong>{{ message }}</strong></p>{% endfor %}
-{% endif %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+    <p class="text-sm text-slate-500">Welcome back, <span class="font-medium text-slate-800">{{ user.username }}</span></p>
+  </div>
+  {% if is_student %}
+    <a href="{% url 'create_request' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm">
+      + New Internship Request
+    </a>
+  {% endif %}
+</div>
 
-{% if is_student %}
-  <hr>
-  <h3>My Internship Requests</h3>
-  <a href="{% url 'create_request' %}">+ New Internship Request</a>
-  <ul>
-    {% for req in my_requests %}
-      <li>{{ req.company_name }} — {{ req.position }} [<strong>{{ req.status }}</strong>]</li>
-    {% empty %}
-      <li>No requests submitted yet.</li>
-    {% endfor %}
-  </ul>
-{% endif %}
+<div class="space-y-8">
+  {% if is_student %}
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">My Internship Requests</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 text-slate-500">
+            <tr>
+              <th class="py-2">Company</th>
+              <th class="py-2">Position</th>
+              <th class="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for req in my_requests %}
+              <tr>
+                <td class="py-3 font-medium text-slate-800">{{ req.company_name }}</td>
+                <td class="py-3 text-slate-600">{{ req.position }}</td>
+                <td class="py-3">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                    {% if req.status == 'Approved' %}bg-emerald-100 text-emerald-700
+                    {% elif req.status == 'Rejected' %}bg-rose-100 text-rose-700
+                    {% else %}bg-amber-100 text-amber-700{% endif %}">
+                    {{ req.status }}
+                  </span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="py-4 text-slate-500 text-center">No requests submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
 
-{% if is_lecturer or is_admin %}
-  <hr>
-  <h3>Lecturer Review Queue</h3>
-  <ul>
-    {% for req in review_queue %}
-      <li>
-        {{ req.student.username }} | {{ req.company_name }} ({{ req.position }}) — <strong>{{ req.status }}</strong>
-        <a href="{% url 'update_request_status' req.pk 'Approved' %}">[Approve]</a>
-        <a href="{% url 'update_request_status' req.pk 'Rejected' %}">[Reject]</a>
-      </li>
-    {% empty %}
-      <li>No internship requests to review.</li>
-    {% endfor %}
-  </ul>
-{% endif %}
+  {% if is_lecturer or is_admin %}
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Lecturer Review Queue</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 text-slate-500">
+            <tr>
+              <th class="py-2">Student</th>
+              <th class="py-2">Company & Position</th>
+              <th class="py-2">Status</th>
+              <th class="py-2 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for req in review_queue %}
+              <tr>
+                <td class="py-3 font-medium text-slate-800">{{ req.student.username }}</td>
+                <td class="py-3 text-slate-600">{{ req.company_name }} — {{ req.position }}</td>
+                <td class="py-3">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                    {% if req.status == 'Approved' %}bg-emerald-100 text-emerald-700
+                    {% elif req.status == 'Rejected' %}bg-rose-100 text-rose-700
+                    {% else %}bg-amber-100 text-amber-700{% endif %}">
+                    {{ req.status }}
+                  </span>
+                </td>
+                <td class="py-3 text-right space-x-2">
+                  <a href="{% url 'update_request_status' req.pk 'Approved' %}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-medium">Approve</a>
+                  <a href="{% url 'update_request_status' req.pk 'Rejected' %}" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded text-xs font-medium">Reject</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="py-4 text-slate-500 text-center">No internship requests to review.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
 
-{% if is_admin %}
-  <hr>
-  <h3>Admin User Controls</h3>
-  <a href="/admin/">Open Full Django Admin</a>
-  <ul>
-    {% for u in all_users %}
-      <li>{{ u.username }} ({{ u.student_id|default:"No ID" }}) — {{ u.faculty|default:"No Faculty" }}</li>
-    {% endfor %}
-  </ul>
-{% endif %}
+  {% if is_admin %}
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-slate-900">Admin User Controls</h2>
+        <a href="/admin/" class="text-sm text-indigo-600 font-medium hover:underline">Open Django Admin →</a>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {% for u in all_users %}
+          <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-center text-sm">
+            <div>
+              <p class="font-semibold text-slate-800">{{ u.username }}</p>
+              <p class="text-xs text-slate-500">{{ u.faculty|default:"No Faculty" }}</p>
+            </div>
+            <span class="text-xs font-mono bg-white px-2 py-1 rounded border border-slate-200">
+              {{ u.student_id|default:"No ID" }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
