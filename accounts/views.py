@@ -8,7 +8,25 @@ from django.core.exceptions import PermissionDenied
 from .forms import CustomUserCreationForm, InternshipRequestForm
 from .models import CustomUser, InternshipRequest
 
-# Challenge B: Registration Page
+def user_login(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f"Welcome back, {user.username}!")
+            return redirect('dashboard')
+        else:
+            messages.error(request, "Invalid username or password.")
+    else:
+        form = AuthenticationForm()
+    return render(request, 'accounts/login.html', {'form': form})
+
+def user_logout(request):
+    logout(request)
+    messages.info(request, "You have been logged out.")
+    return redirect('login')
+
 def register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -22,14 +40,12 @@ def register(request):
         form = CustomUserCreationForm()
     return render(request, 'accounts/register.html', {'form': form})
 
-# Challenge A: Profile Page
 @login_required
 def profile(request):
     roles = list(request.user.groups.values_list('name', flat=True))
     role_display = ", ".join(roles) if roles else ("Admin" if request.user.is_superuser else "Unassigned")
     return render(request, 'accounts/profile.html', {'role_display': role_display})
 
-# Challenge C: Dynamic Dashboard
 @login_required
 def dashboard(request):
     user = request.user
@@ -52,7 +68,12 @@ def dashboard(request):
 
     return render(request, 'accounts/dashboard.html', context)
 
-# Challenge D: Create Internship Request (Students)
+@login_required
+def lecturer_dashboard(request):
+    if not (request.user.groups.filter(name='Lecturer').exists() or request.user.is_superuser):
+        raise PermissionDenied
+    return render(request, 'accounts/lecturer_dashboard.html')
+
 @login_required
 def create_request(request):
     if not (request.user.groups.filter(name='Student').exists() or request.user.is_superuser):
@@ -69,7 +90,6 @@ def create_request(request):
         form = InternshipRequestForm()
     return render(request, 'accounts/create_request.html', {'form': form})
 
-# Challenge D: Approve/Reject Internship Request (Lecturers & Admins)
 @login_required
 def update_request_status(request, pk, status):
     if not (request.user.groups.filter(name__in=['Lecturer', 'Admin']).exists() or request.user.is_superuser):
