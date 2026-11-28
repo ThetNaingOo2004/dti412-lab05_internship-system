@@ -1,4 +1,49 @@
 <h2>Dashboard</h2>
-<p>Welcome, {{ user.username }}!</p>
-<a href="{% url 'lecturer_dashboard' %}">Lecturer Dashboard</a> |
-<a href="{% url 'logout' %}">Logout</a>
+<p>Welcome, {{ user.username }}! |
+  <a href="{% url 'profile' %}">Profile</a> |
+  <a href="{% url 'logout' %}">Logout</a>
+</p>
+
+{% if messages %}
+  {% for message in messages %}<p><strong>{{ message }}</strong></p>{% endfor %}
+{% endif %}
+
+{% if is_student %}
+  <hr>
+  <h3>My Internship Requests</h3>
+  <a href="{% url 'create_request' %}">+ New Internship Request</a>
+  <ul>
+    {% for req in my_requests %}
+      <li>{{ req.company_name }} — {{ req.position }} [<strong>{{ req.status }}</strong>]</li>
+    {% empty %}
+      <li>No requests submitted yet.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if is_lecturer or is_admin %}
+  <hr>
+  <h3>Lecturer Review Queue</h3>
+  <ul>
+    {% for req in review_queue %}
+      <li>
+        {{ req.student.username }} | {{ req.company_name }} ({{ req.position }}) — <strong>{{ req.status }}</strong>
+        <a href="{% url 'update_request_status' req.pk 'Approved' %}">[Approve]</a>
+        <a href="{% url 'update_request_status' req.pk 'Rejected' %}">[Reject]</a>
+      </li>
+    {% empty %}
+      <li>No internship requests to review.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if is_admin %}
+  <hr>
+  <h3>Admin User Controls</h3>
+  <a href="/admin/">Open Full Django Admin</a>
+  <ul>
+    {% for u in all_users %}
+      <li>{{ u.username }} ({{ u.student_id|default:"No ID" }}) — {{ u.faculty|default:"No Faculty" }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
