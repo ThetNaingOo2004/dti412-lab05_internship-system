@@ -3,7 +3,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 class CustomUser(AbstractUser):
-    student_id = models.CharField(max_length=10, blank=True, null=True)
+    student_id = models.CharField(max_length=12, blank=True, null=True)
     faculty = models.CharField(max_length=100, blank=True, null=True)
 
     def __str__(self):
