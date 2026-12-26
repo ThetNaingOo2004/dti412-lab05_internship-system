@@ -1,42 +1,37 @@
-from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import InternshipRequest
+from .models import StudentProfile, InternshipRequest
 
-User = get_user_model()
-
-# Challenge A: Nested Serializer for Student details
-class StudentNestedSerializer(serializers.ModelSerializer):
-    role = serializers.SerializerMethodField()
+class StudentProfileSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source='user.get_full_name', read_only=True)
+    email = serializers.EmailField(source='user.email', read_only=True)
 
     class Meta:
-        model = User
-        fields = ['username', 'email', 'role']
+        model = StudentProfile
+        fields = ['id', 'student_id', 'full_name', 'email', 'gpa', 'major']
 
-    def get_role(self, obj):
-        roles = list(obj.groups.values_list('name', flat=True))
-        if roles:
-            return ", ".join(roles)
-        return "Admin" if obj.is_superuser else "Unassigned"
+    def validate_gpa(self, value):
+        if value < 2.00:
+            raise serializers.ValidationError("GPA must be at least 2.00 to apply for an internship.")
+        return value
 
 
 class InternshipRequestSerializer(serializers.ModelSerializer):
-    student = StudentNestedSerializer(read_only=True)
+    student_detail = StudentProfileSerializer(source='student', read_only=True)
 
     class Meta:
         model = InternshipRequest
         fields = [
-            'id', 'student', 'company_name', 'position',
-            'start_date', 'end_date', 'status', 'created_at'
+            'id', 'student', 'student_detail', 'company_name',
+            'position', 'start_date', 'end_date', 'status', 'created_at'
         ]
-        read_only_fields = ['id', 'student', 'status', 'created_at']
+        read_only_fields = ['status', 'created_at']
 
-    # Challenge C: Ensure start_date is strictly earlier than end_date
     def validate(self, data):
         start_date = data.get('start_date', getattr(self.instance, 'start_date', None))
         end_date = data.get('end_date', getattr(self.instance, 'end_date', None))
 
-        if start_date and end_date and start_date >= end_date:
+        if start_date and end_date and end_date <= start_date:
             raise serializers.ValidationError({
-                'end_date': 'End date must be strictly later than start date.'
+                "end_date": "End date must be strictly after the start date."
             })
         return data
